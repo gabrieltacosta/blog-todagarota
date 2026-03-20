@@ -207,6 +207,7 @@ const PostForm = ({
               <FormItem>
                 <FormLabel>Conteúdo</FormLabel>
                 <FormControl>
+                  <RichTextEditor />
                   <Input {...field} />
                 </FormControl>
                 <FormMessage />

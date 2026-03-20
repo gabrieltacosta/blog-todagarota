@@ -84,7 +84,9 @@ const CategoriesClient = ({ categories }: { categories: Category[] }) => {
           <form onSubmit={form.handleSubmit(onSubmit)} id="category-form">
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
-                <DialogTitle>Editar Categoria</DialogTitle>
+                <DialogTitle>
+                  {category ? "Editar Categoria" : "Criar Categoria"}
+                </DialogTitle>
               </DialogHeader>
               <FormField
                 control={form.control}
@@ -107,7 +109,7 @@ const CategoriesClient = ({ categories }: { categories: Category[] }) => {
                 {form.formState.isSubmitting ? (
                   <Loader2 size={16} className="animate-spin" />
                 ) : (
-                  "Salvar"
+                  <>{category ? "Salvar" : "Criar"}</>
                 )}
               </Button>
             </DialogContent>
