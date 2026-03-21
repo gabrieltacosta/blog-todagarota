@@ -3,7 +3,6 @@
 import { CategoryProps } from "@/hooks/use-categories";
 import { authSession } from "@/lib/auth-utils";
 import prisma from "@/lib/prisma";
-import { revalidatePath } from "next/cache";
 
 export const getCategories = async () => {
   try {
@@ -14,14 +13,34 @@ export const getCategories = async () => {
     }
 
     const res = await prisma.category.findMany({
-      orderBy: {
-        createdAt: "desc",
+      orderBy: { createdAt: "desc" },
+    });
+
+    return res;
+  } catch (err) {
+    console.error({ err });
+    throw new Error("Something went wrong");
+  }
+};
+
+export const getCategoriesWithUser = async () => {
+  try {
+    const session = await authSession();
+
+    if (!session) {
+      throw new Error("Unauthorized: User Id not found");
+    }
+
+    const res = await prisma.category.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        user: true,
       },
     });
 
     return res;
-  } catch (error) {
-    console.error(error);
+  } catch (err) {
+    console.error({ err });
     throw new Error("Something went wrong");
   }
 };
@@ -41,11 +60,10 @@ export const createCategory = async (name: string) => {
       },
     });
 
-    revalidatePath("/categories");
-
     return res;
-  } catch (error) {
-    console.error(error);
+  } catch (err) {
+    console.error({ err });
+    throw new Error("Something went wrong");
   }
 };
 
@@ -58,19 +76,13 @@ export const updateCategory = async (category: CategoryProps) => {
     }
 
     const res = await prisma.category.update({
-      where: {
-        id: category.id,
-      },
-      data: {
-        name: category.name,
-      },
+      where: { id: category.id },
+      data: { name: category.name },
     });
 
-    revalidatePath("/categories");
-
     return res;
-  } catch (error) {
-    console.error(error);
+  } catch (err) {
+    console.error({ err });
     throw new Error("Something went wrong");
   }
 };
@@ -83,15 +95,11 @@ export const removeCategory = async (id: string) => {
       throw new Error("Unauthorized: User Id not found");
     }
 
-    const res = await prisma.category.delete({
-      where: { id },
-    });
-
-    revalidatePath("/categories");
+    const res = await prisma.category.delete({ where: { id } });
 
     return res;
-  } catch (error) {
-    console.error(error);
+  } catch (err) {
+    console.error({ err });
     throw new Error("Something went wrong");
   }
 };

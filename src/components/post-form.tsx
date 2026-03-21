@@ -27,7 +27,8 @@ import {
   SelectValue,
 } from "./ui/select";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import RichTextEditor from "./toolbars/editor";
+import { createPost } from "@/actions/posts";
 
 const CreatableSelect = dynamic(() => import("react-select/creatable"), {
   ssr: false,
@@ -40,17 +41,17 @@ const formSchema = z.object({
   imageUrl: z
     .string()
     .min(1, "Imagem é obrigatório")
-    .refine((val) => val.length < 5000000, "Imagem muito grande"),
+    .refine((val) => val.length < 10000000, "Imagem muito grande (máx 10MB)"),
   categoryId: z.string().optional(),
   tags: z
     .array(object({ label: z.string(), value: z.string() }))
     .min(1, "Tag é obrigatório"),
-  status: z.string(),
+  status: z.enum(["published", "draft"]),
   categories: z.array(object({ id: z.string(), name: z.string() })).optional(),
   slug: z.string("Slug é obrigatório"),
 });
 
-export type FormValues = z.infer<typeof formSchema>;
+export type PostFormValues = z.infer<typeof formSchema>;
 
 const PostForm = ({
   id,
@@ -59,26 +60,29 @@ const PostForm = ({
   imageUrl,
   categoryId,
   tags,
-  status,
   categories,
   slug,
-}: FormValues) => {
+}: PostFormValues) => {
   const [image, setImage] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
-  const router = useRouter();
-
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setImage(file);
-      const base64 = await convertImageToBase64(file);
+
+    if (!file) return;
+
+    setImage(file);
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      // Apenas atualiza se o preview for diferente ou se necessário
+      const base64 = reader.result as string;
       setImagePreview(base64);
-      form.setValue("imageUrl", base64);
-    }
+      form.setValue("imageUrl", base64, { shouldValidate: true });
+    };
+    reader.readAsDataURL(file);
   };
 
-  const form = useForm<FormValues>({
+  const form = useForm<PostFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       id,
@@ -87,23 +91,21 @@ const PostForm = ({
       imageUrl,
       categoryId,
       tags,
-      status,
+      status: "draft",
       categories,
       slug,
     },
     mode: "onBlur",
   });
 
-  const onsubmit = async (data: FormValues) => {
+  const onsubmit = async (data: PostFormValues) => {
     try {
       if (image) {
         data.imageUrl = await convertImageToBase64(image);
       }
 
-      //   await createPost(data);
+      await createPost(data);
       toast.success("Post criado com sucesso!");
-      router.refresh();
-      router.push("/posts");
     } catch (error) {
       console.error(error);
     }
@@ -166,9 +168,9 @@ const PostForm = ({
                         <div className="relative w-28 h-16 rounded-sm overflow-hidden">
                           <Image
                             src={imagePreview}
-                            alt="Prévia do perfil"
-                            layout="fill"
-                            objectFit="cover"
+                            alt="Prévia da imagem"
+                            fill
+                            className="object-cover"
                           />
                         </div>
                       )}
@@ -207,8 +209,10 @@ const PostForm = ({
               <FormItem>
                 <FormLabel>Conteúdo</FormLabel>
                 <FormControl>
-                  <RichTextEditor />
-                  <Input {...field} />
+                  <RichTextEditor
+                    content={field.value}
+                    onChange={field.onChange}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -256,7 +260,7 @@ const PostForm = ({
                       <Select
                         {...field}
                         onValueChange={field.onChange}
-                        defaultValue={categoryId}
+                        value={field.value}
                       >
                         <SelectTrigger className="w-full">
                           <SelectValue placeholder="Categoria" />
@@ -284,15 +288,17 @@ const PostForm = ({
                       <Select
                         {...field}
                         onValueChange={field.onChange}
-                        defaultValue={status}
+                        value={field.value}
                       >
                         <SelectTrigger className="w-full">
                           <SelectValue placeholder="Categoria" />
                         </SelectTrigger>
                         <SelectContent>
-                          {["Publish", "Draft"].map((status) => (
+                          {["published", "draft"].map((status) => (
                             <SelectItem key={status} value={status}>
-                              {status === "Publish" ? "Publicado" : "Rascunho"}
+                              {status === "published"
+                                ? "Publicado"
+                                : "Rascunho"}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -308,9 +314,9 @@ const PostForm = ({
         <Button
           type="submit"
           className="max-w-40"
-          disabled={!form.formState.isValid || form.formState.isSubmitting}
+          disabled={form.formState.isSubmitting}
         >
-          Criar
+          {form.formState.isSubmitting ? "Criando..." : "Criar"}
         </Button>
       </form>
     </Form>

@@ -1,0 +1,14 @@
+src/components/post-form.tsx(20,10): error TS2305: Module '"@/lib/utils"' has no exported member 'convertImageToBase64'.
+src/components/post-form.tsx(210,20): error TS2304: Cannot find name 'RichTextEditor'.
+src/components/toolbars/blockquote.tsx(6,23): error TS2305: Module '"@/components/ui/button"' has no exported member 'ButtonProps'.
+src/components/toolbars/bold.tsx(6,23): error TS2305: Module '"@/components/ui/button"' has no exported member 'ButtonProps'.
+src/components/toolbars/bullet-list.tsx(6,23): error TS2305: Module '"@/components/ui/button"' has no exported member 'ButtonProps'.
+src/components/toolbars/code-block.tsx(6,23): error TS2305: Module '"@/components/ui/button"' has no exported member 'ButtonProps'.
+src/components/toolbars/code.tsx(6,23): error TS2305: Module '"@/components/ui/button"' has no exported member 'ButtonProps'.
+src/components/toolbars/editor.tsx(21,41): error TS2307: Cannot find module './image-placeholder-toolbar' or its corresponding type declarations.
+src/components/toolbars/hard-break.tsx(6,23): error TS2305: Module '"@/components/ui/button"' has no exported member 'ButtonProps'.
+src/components/toolbars/horizontal-rule.tsx(6,23): error TS2305: Module '"@/components/ui/button"' has no exported member 'ButtonProps'.
+src/components/toolbars/italic.tsx(6,23): error TS2305: Module '"@/components/ui/button"' has no exported member 'ButtonProps'.
+src/components/toolbars/ordered-list.tsx(6,23): error TS2305: Module '"@/components/ui/button"' has no exported member 'ButtonProps'.
+src/components/toolbars/redo.tsx(6,23): error TS2305: Module '"@/components/ui/button"' has no exported member 'ButtonProps'.
+src/components/toolbars/strikethrough.tsx(6,23): error TS2305: Module '"@/components/ui/button"' has no exported member 'ButtonProps'.
